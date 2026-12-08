@@ -7,11 +7,13 @@ from multiprocessing import Pool
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hetscan as H
 NA, NI = 4, 4
-OUT = H.ROOT / "results" / "fig1_metric_4_4"
+START = os.environ.get("START", "nuc001"); SIG = float(os.environ.get("SIG", 0.0))
+TAG = "" if (START, SIG) == ("nuc001", 0.0) else f"_{START}_s{SIG:.2f}"
+OUT = H.ROOT / "results" / f"fig1_metric_4_4{TAG}"
 def one(args):
     f, rep = args
-    return H.run(("membrane", "diffusible", NA, NI, f, 0.0, "nuc001", rep), H.kicks()[("membrane", "diffusible", NA, NI)], out=OUT, n=100, t_end=50)
+    return H.run(("membrane", "diffusible", NA, NI, f, SIG, START, rep), H.kicks()[("membrane", "diffusible", NA, NI)], out=OUT, n=100, t_end=50)
 if __name__ == "__main__":
     with Pool(2) as p:
-        for r in p.imap_unordered(one, [(f, rep) for f in (5.0, 7.0, 10.0) for rep in (0, 1, 2)]):
+        for r in p.imap_unordered(one, [(f, rep) for f in (5.0, 7.0, 10.0) for rep in (0, 1, 2)] + ([(0.3, 0), (2.0, 0)] if TAG else [])):
             print(r["name"], r["n_persist7_t100"], round(r["coverage_t100"], 3), flush=True)
