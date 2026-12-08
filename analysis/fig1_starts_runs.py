@@ -38,7 +38,7 @@ def one(args):
     return H.run(("membrane", "diffusible", NA, NI, f, 0.0, st, rep), KICK, out=OUT, n=100, t_end=50)
 if __name__ == "__main__":
     which = sys.argv[1:] or NEW
-    jobs = [(f, st, rep) for st in which for f in (FRS_D if st.startswith("n") and st[1:].isdigit() else FRS) for rep in (0, 1, 2)
+    jobs = [(f, st, rep) for st in which for f in (FRS_D if (st.startswith("n") and st[1:].isdigit()) or st == "nuc001" else FRS) for rep in (0, 1, 2)
             if not (OUT / "rows" / f"JAPI_na{NA:02d}_ni{NI:02d}_s0.00_f{f:.4f}_{st}_r{rep}.json").exists()]
     with Pool(2) as p:
         for k, r in enumerate(p.imap_unordered(one, jobs), 1):
