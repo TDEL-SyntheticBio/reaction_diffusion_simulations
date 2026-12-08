@@ -34,9 +34,11 @@ for row, (na, ni) in enumerate(L.HILL):
     tb = TB[(TB.n_a == na) & (TB.n_i == ni)].iloc[0]
     for col, st in enumerate(STS):
         ax = axs[row, col]
+        UNIF = set(np.round(np.geomspace(0.3, 10, 11), 4))          # time-course lines: log-uniform positions only
         for r in R[(R.n_a == na) & (R.n_i == ni) & (R.start == st)].sort_values("f").to_dict("records"):
             td, v, z = series(r)
-            ax.plot(td, v, color=cmap(norm(r["f"])), lw=1.3 if r["f"] > 1 else 1.0, ls="-" if r["f"] > 1 else (0, (3, 1.5)))
+            if round(r["f"], 4) in UNIF:
+                ax.plot(td, v, color=cmap(norm(r["f"])), lw=1.4, ls="-" if r["f"] > 1 else (0, (3, 1.5)))
             for d in (4, 11, 22):
                 i = np.argmin(np.abs(z["t"] / DAY - d)); vv = pd.Series(z["v_border"]).rolling(11, center=True, min_periods=5).mean().values[i]
                 gone = (z["touch"][: i + 1].any()) or z["area"][i] == 0
@@ -72,7 +74,7 @@ h, l = axs[0, len(STS)].get_legend_handles_labels()
 fig.legend(h, l, loc="upper right", ncol=3, fontsize=7, frameon=False, bbox_to_anchor=(0.99, 0.985))
 cax = fig.add_axes([0.07, 0.93, 0.25 if NC_ == 4 else 0.3, 0.016]); cb = fig.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=cmap), cax=cax, orientation="horizontal")
 cb.set_ticks([0.3, 0.5, 1, 2, 5, 10]); cb.set_ticklabels(["0.3", "0.5", "1", "2", "5", "10"]); cb.ax.tick_params(labelsize=7)
-cb.set_label("b_i relative to the edge (dashed lines: below the edge)", fontsize=7.5)
+cb.set_label("b_i relative to the edge (11 log-spaced levels; dashed = below the edge)", fontsize=7.5)
 fig.text(0.07, 0.012, "JAPI, b_a 3, gamma 0.5, D_i 10, one domain alone in 141 x 141 cells, no further activation" + (", started from one kicked cell" if STS == ["cell"] else "") + ". Velocity at each moment = area gained over 2 time units per border length, "
          "smoothed over 5 time units;\ncurves end when the domain reaches the field border or dies. Right panels: points missing = domain reached the border (area) or died/reached the border (velocity). Grey: Turing band.", fontsize=6.3, color=TXT2, wrap=True)
 for ext in ("png", "pdf"): fig.savefig(DEST / f"lone_domain_velocity{TAG}.{ext}", dpi=200, facecolor="white")
