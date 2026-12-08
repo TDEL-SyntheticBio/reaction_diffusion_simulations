@@ -23,8 +23,8 @@ def series(r):
     if (z["area"] == 0).any(): stop = min(stop, int(np.argmax(z["area"] == 0)))
     return t[:stop] / DAY, v[:stop], z
 
-fig, axs = plt.subplots(2, 4, figsize=(11.5, 5.6), gridspec_kw=dict(width_ratios=[1.2, 1.2, 1, 1]))
-fig.subplots_adjust(left=0.07, right=0.93, top=0.86, bottom=0.11, wspace=0.38, hspace=0.45)
+fig, axs = plt.subplots(2, 4, figsize=(11.5, 6.4), gridspec_kw=dict(width_ratios=[1.2, 1.2, 1, 1]))
+fig.subplots_adjust(left=0.07, right=0.98, top=0.80, bottom=0.13, wspace=0.38, hspace=0.55)
 long = []
 for row, (na, ni) in enumerate(L.HILL):
     tb = TB[(TB.n_a == na) & (TB.n_i == ni)].iloc[0]
@@ -65,12 +65,12 @@ for row, (na, ni) in enumerate(L.HILL):
         ax.grid(color=GRID, lw=0.6); ax.set_axisbelow(True); ax.tick_params(labelsize=7.5, colors=TXT2)
         for s in ("top", "right"): ax.spines[s].set_visible(False)
 h, l = axs[0, 2].get_legend_handles_labels()
-fig.legend(h, l, loc="upper right", ncol=3, fontsize=7, frameon=False, bbox_to_anchor=(0.995, 0.995))
-cax = fig.add_axes([0.07, 0.94, 0.25, 0.018]); cb = fig.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=cmap), cax=cax, orientation="horizontal")
+fig.legend(h, l, loc="upper right", ncol=3, fontsize=7, frameon=False, bbox_to_anchor=(0.99, 0.985))
+cax = fig.add_axes([0.07, 0.93, 0.25, 0.016]); cb = fig.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=cmap), cax=cax, orientation="horizontal")
 cb.set_ticks([0.3, 0.5, 1, 2, 5, 10]); cb.set_ticklabels(["0.3", "0.5", "1", "2", "5", "10"]); cb.ax.tick_params(labelsize=7)
 cb.set_label("b_i relative to the edge (dashed lines: below the edge)", fontsize=7.5)
-fig.text(0.07, 0.015, "JAPI, b_a 3, gamma 0.5, D_i 10, one domain alone in 141 x 141 cells, no further activation. Velocity = area gained per border length, "
-         "smoothed over 5 time units; curves end when the domain reaches the field border or dies. Right panels: points missing = domain reached the border (area) or died/reached the border (velocity). Grey: Turing band.", fontsize=6.3, color=TXT2, wrap=True)
+fig.text(0.07, 0.012, "JAPI, b_a 3, gamma 0.5, D_i 10, one domain alone in 141 x 141 cells, no further activation. Velocity = area gained per border length, "
+         "smoothed over 5 time units;\ncurves end when the domain reaches the field border or dies. Right panels: points missing = domain reached the border (area) or died/reached the border (velocity). Grey: Turing band.", fontsize=6.3, color=TXT2, wrap=True)
 for ext in ("png", "pdf"): fig.savefig(DEST / f"lone_domain_velocity.{ext}", dpi=200, facecolor="white")
 
 # day-22 snapshot strip
