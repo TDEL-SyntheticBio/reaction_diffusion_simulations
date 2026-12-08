@@ -1,7 +1,7 @@
 """
 Fig. 1 draft panel: where JAPI patterns along the inhibitor-production axis, by Hill pair, compared with the Turing band.
 No pattern pictures. Data: hetscan (JAPI, D_i 10, b_a 3, gamma 0.5, 100 x 100 hex, 3 replicates).
-Pattern score at day 11 (t = 50): >= 5 persistent domains (>= 7 cells, persisting 5 time units), coverage < 0.9,
+Pattern score at day 11 (t = 50): >= 5 persistent domains (>= 7 cells, persisting 5 time units) or persistent domains\ncovering >= 5% of the field (connected labyrinths are one domain), coverage < 0.9,
 domain-area growth < 5%/day over the previous 5 time units, and (except under sporadic activation) field change rate
 < 10% of the run's own early peak. A position counts if >= 2 of 3 replicates pass.
 Turing band: exact linear analysis on the hex lattice for identical cells (bandscan_turing_bands.csv).
@@ -21,7 +21,7 @@ DAY = 50 / 11.25
 a = T[T.t == 50].set_index("name"); b = T[T.t == 45].set_index("name")
 pk = T[T.t <= 15].groupby("name").field_rate.max()
 g = np.where(b.areap7 > 0, (a.areap7 - b.areap7) / b.areap7.clip(lower=1e-9) / 5 * DAY * 100, np.where(a.areap7 > 0, np.inf, 0))
-ok = (a.np7 >= 5) & (a.area < 0.9) & (g < 5)
+ok = ((a.np7 >= 5) | (a.areap7 >= 0.05)) & (a.area < 0.9) & (g < 5)   # a connected labyrinth is one domain: also count by area
 ok &= (a.field_rate < 0.10 * pk.reindex(a.index)) | a.index.str.contains("_nuc001_")
 R["pat"] = R.name.map(ok)
 R = R[R.circuit == "JAPI"]
